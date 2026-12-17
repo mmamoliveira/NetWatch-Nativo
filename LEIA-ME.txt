@@ -1,0 +1,78 @@
+NETWATCH 3.5 — MONITOR ICMP + MTR + TCP PING
+=================================
+
+EXECUTAR OU GERAR O EXE
+1. Extraia todos os arquivos em uma pasta local.
+2. Para executar o fonte: python monitor_ping.py (Python 3.10+ com Tkinter).
+3. Para gerar o executável, use o Windows com Python 3.12 de 64 bits e Tcl/Tk.
+4. Execute gerar_exe.bat. O PyInstaller é instalado no ambiente local de build;
+   a primeira compilação requer internet. O resultado será dist\NetWatch.exe.
+5. O executável compilado não exige Python no computador de destino.
+   Alternativa: gerar_exe.bat pasta -> dist\NetWatch\NetWatch.exe; distribua a pasta inteira.
+
+O kit não contém um EXE pronto. A compilação do PyInstaller e a validação do
+ICMP nativo devem ocorrer no Windows. O EXE não é assinado automaticamente.
+
+REDE GRANDE
+- Até 8.192 IPs por sessão, incluindo os 8.190 utilizáveis de uma /19.
+- Informe o CIDR ou a lista de IPs e clique em Perfil /19 para configurar
+  os tetos de 500 pings/s e 256 sondas simultâneas, com controle adaptativo.
+- Perfil /19 não altera a rede informada, intervalo, timeout nem alertas.
+- Para manter a configuração anterior, não aplique o perfil: os tetos
+  iniciais permanecem 150 pings/s e 64 sondas simultâneas.
+- O controle adaptativo ajusta o teto efetivo de envios e sondas em voo
+  segundo a ocupação das filas, capacidade do pool e erros locais.
+  Nunca supera os limites configurados. Os limites manuais são até 2.000
+  pings/s e 256 sondas simultâneas; o motor de compatibilidade tem teto
+  de 64 trabalhadores. Desmarque Controle adaptativo para usar limites fixos.
+- O ritmo real depende da rede, da quantidade de endereços silenciosos, timeout,
+  hardware e motor ICMP. Um limite de taxa não garante um intervalo por IP.
+  O MTR mantém seu próprio limite de sondagens.
+
+PRIORIDADE
+- Informe até 512 IPs críticos (IPs/CIDRs pertencentes à rede monitorada).
+- A coluna Críticos (s) configura o intervalo-alvo, limitado ao intervalo
+  normal de IPs ativos. O padrão é 1 s.
+- Botão direito no dispositivo > Marcar como crítico / Remover prioridade.
+  A alteração entra em vigor durante a sessão. ★ identifica o IP crítico.
+- O filtro Críticos mostra apenas esses dispositivos.
+- O mapa sinaliza críticos com contorno amarelo, preservando a cor do estado.
+- A descoberta inicial privilegia IPs ainda não sondados; verificações
+  de críticos e IPs ativos continuam em paralelo. A repetição de IPs
+  que nunca responderam (não críticos) começa após a primeira passagem.
+- A confirmação de falhas tem prioridade; não se inventam amostras quando
+  uma verificação aguarda a fila. Se houver saturação, a confirmação pode atrasar.
+
+MTR E RELATÓRIOS
+- Traceroute por botão direito ou pelo painel de detalhes.
+- MTR adaptativo: 1 sonda/TTL por ciclo; 1 s de proteção quando há possibilidade
+  de chegada ao destino. Não há duas sondas simultâneas ao mesmo IP.
+- 100 últimas amostras por IP em anel compacto double, com a mesma precisão
+  do RTT em memória e sem tuplas individuais; estatísticas e CSV mantidos.
+- CPU do processo e RAM residente no cabeçalho.
+- CSV de ping registra prioridade, política e últimos limites efetivos.
+- benchmark_3.4.csv contém o comparativo anterior (versão 3.4) em Linux. Não inclui
+  memória do pacote EXE, do motor de compatibilidade ou tráfego real.
+
+TCP PING (NOVO)
+- Clique com o botão direito em qualquer IP da tabela, mapa ou detalhes e
+  escolha TCP Ping • testar porta. O destino já vem preenchido com :443.
+- Alternativamente, use TCP Ping no painel de dispositivos e digite IPv4:porta,
+  por exemplo 192.168.1.10:22. Qualquer porta TCP de 1 a 65535 é aceita.
+- Configure intervalo (0,5 a 3600 s), timeout (100 a 30000 ms) e confirmação
+  de falhas (1 a 20). Padrão: 1 s, 1500 ms, 3 falhas, contínuo.
+- Iniciar realiza o handshake TCP, sem enviar dados HTTP/TLS ou aplicação.
+- ABERTA = conexão estabelecida. RECUSADA = conexão rejeitada. TIMEOUT =
+  conexão não concluída a tempo (possível filtro ou perda). INACESSÍVEL =
+  erro de alcance de rede. ERRO LOCAL = erro do teste, fora das tentativas válidas.
+- Uma queda TCP é registrada só depois de uma porta previamente aberta falhar
+  o número configurado de vezes consecutivas. Recuperação na próxima conexão OK.
+- Até 6 janelas TCP, inclusive portas distintas no mesmo IP, com até 10 conexões/s
+  compartilhadas entre elas. Intervalos são alvos, não garantias. Não há duas
+  sessões simultâneas para a mesma combinação IP:porta.
+- TCP Ping é independente do ICMP/MTR; as falhas TCP não alteram a tabela ICMP.
+  A conexão TCP não confirma o funcionamento do protocolo de aplicação.
+- Exportar CSV: resumo da sessão e últimas 1.000 amostras (250 visíveis na tabela).
+  Iniciar novamente cria uma nova sessão; exporte antes para manter os dados.
+- Testes locais: python test_tcp_ping.py. Testes TCP de loopback em Linux
+  (aberta/recusada), timeout e cancelamento simulados; validar no Windows.
